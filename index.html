@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اختبر نفسك - مقدمة هندسة البرمجيات</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap');
+
+  :root {
+    --primary: #1a56db;
+    --primary-dark: #1341a8;
+    --primary-light: #e8f0fe;
+    --success: #059669;
+    --success-light: #d1fae5;
+    --danger: #dc2626;
+    --danger-light: #fee2e2;
+    --warning: #d97706;
+    --warning-light: #fef3c7;
+    --bg: #f0f4f8;
+    --card: #ffffff;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    direction: rtl;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  /* ===== SCREENS ===== */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ===== HOME ===== */
+  #home-screen {
+    min-height: 100vh;
+    padding: 0 0 40px;
+  }
+
+  .hero {
+    background: linear-gradient(135deg, #1a56db 0%, #1e3a8a 60%, #0f2051 100%);
+    padding: 48px 20px 56px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: -40px;
+    width: 150px; height: 150px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+
+  .hero-icon { font-size: 52px; margin-bottom: 16px; }
+  .hero h1 {
+    color: #fff;
+    font-size: clamp(22px, 5vw, 30px);
+    font-weight: 900;
+    line-height: 1.3;
+    margin-bottom: 12px;
+  }
+  .hero p {
+    color: rgba(255,255,255,0.82);
+    font-size: 15px;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  .home-content { padding: 28px 16px 0; max-width: 600px; margin: 0 auto; }
+
+  .stats-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 28px;
+    justify-content: center;
+  }
+  .stat-chip {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 50px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .stat-chip span { color: var(--primary); font-size: 15px; font-weight: 900; }
+
+  .section-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+    padding-right: 4px;
+  }
+
+  .quiz-cards { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+
+  .quiz-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .quiz-card:active { transform: scale(0.98); }
+  .quiz-card.featured {
+    background: linear-gradient(135deg, var(--primary) 0%, #1341a8 100%);
+    color: white;
+    border-color: transparent;
+  }
+  .quiz-card.featured .qc-title { color: white; }
+  .quiz-card.featured .qc-desc { color: rgba(255,255,255,0.8); }
+  .quiz-card.featured .qc-count { background: rgba(255,255,255,0.18); color: white; }
+
+  .qc-icon { font-size: 28px; flex-shrink: 0; }
+  .qc-body { flex: 1; }
+  .qc-title { font-size: 16px; font-weight: 700; color: var(--text); }
+  .qc-desc { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+  .qc-count {
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 50px;
+    flex-shrink: 0;
+  }
+  .qc-arrow { font-size: 18px; color: var(--text-muted); flex-shrink: 0; }
+  .quiz-card.featured .qc-arrow { color: rgba(255,255,255,0.7); }
+
+  /* ===== QUIZ SCREEN ===== */
+  #quiz-screen { min-height: 100vh; padding-bottom: 40px; }
+
+  .quiz-header {
+    background: var(--card);
+    padding: 16px 20px 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .quiz-header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .btn-back {
+    background: var(--bg);
+    border: none;
+    border-radius: 50px;
+    padding: 8px 16px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .quiz-mode-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary);
+    background: var(--primary-light);
+    padding: 4px 12px;
+    border-radius: 50px;
+  }
+  .quiz-counter {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .progress-bar-wrap {
+    height: 6px;
+    background: var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 0;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary) 0%, #60a5fa 100%);
+    border-radius: 10px;
+    transition: width 0.4s ease;
+  }
+
+  .quiz-content { padding: 20px 16px; max-width: 680px; margin: 0 auto; }
+
+  .question-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 24px 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+
+  .q-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .q-num {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+  .q-diff {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 50px;
+  }
+  .diff-easy { background: #d1fae5; color: #065f46; }
+  .diff-medium { background: #fef3c7; color: #92400e; }
+  .diff-hard { background: #fee2e2; color: #991b1b; }
+
+  .q-type-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 50px;
+    background: var(--primary-light);
+    color: var(--primary);
+    margin-right: auto;
+  }
+
+  .q-text {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.7;
+    margin-bottom: 22px;
+  }
+
+  /* TF Options */
+  .tf-options { display: flex; gap: 12px; }
+  .tf-btn {
+    flex: 1;
+    padding: 16px;
+    border-radius: var(--radius-sm);
+    border: 2.5px solid var(--border);
+    background: var(--card);
+    font-family: 'Cairo', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    -webkit-tap-highlight-color: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .tf-btn:hover { border-color: var(--primary); background: var(--primary-light); }
+  .tf-btn.selected-correct { background: var(--success-light); border-color: var(--success); color: var(--success); }
+  .tf-btn.selected-wrong { background: var(--danger-light); border-color: var(--danger); color: var(--danger); }
+  .tf-btn.correct-reveal { background: var(--success-light); border-color: var(--success); color: var(--success); }
+  .tf-btn:disabled { cursor: default; }
+
+  /* MCQ Options */
+  .mcq-options { display: flex; flex-direction: column; gap: 10px; }
+  .mcq-btn {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    border: 2.5px solid var(--border);
+    background: var(--card);
+    font-family: 'Cairo', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: right;
+    cursor: pointer;
+    transition: all 0.2s;
+    -webkit-tap-highlight-color: transparent;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .mcq-btn:hover { border-color: var(--primary); background: var(--primary-light); }
+  .mcq-btn.selected-correct { background: var(--success-light); border-color: var(--success); color: var(--success); }
+  .mcq-btn.selected-wrong { background: var(--danger-light); border-color: var(--danger); color: var(--danger); }
+  .mcq-btn.correct-reveal { background: var(--success-light); border-color: var(--success); color: var(--success); }
+  .mcq-btn:disabled { cursor: default; }
+  .opt-label {
+    width: 28px; height: 28px;
+    background: var(--bg);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+    color: var(--text-muted);
+  }
+  .mcq-btn.selected-correct .opt-label,
+  .mcq-btn.selected-wrong .opt-label,
+  .mcq-btn.correct-reveal .opt-label { background: rgba(255,255,255,0.5); }
+
+  /* Feedback */
+  .feedback-box {
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    margin-top: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    display: none;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .feedback-box.correct { background: var(--success-light); color: var(--success); border: 1.5px solid #a7f3d0; }
+  .feedback-box.wrong { background: var(--danger-light); color: var(--danger); border: 1.5px solid #fca5a5; }
+  .feedback-box.visible { display: flex; }
+
+  /* Essay */
+  .essay-textarea {
+    width: 100%;
+    min-height: 130px;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--border);
+    padding: 14px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s;
+    direction: rtl;
+    line-height: 1.7;
+  }
+  .essay-textarea:focus { border-color: var(--primary); }
+
+  .btn-show-answer {
+    margin-top: 12px;
+    width: 100%;
+    padding: 13px;
+    background: var(--primary-light);
+    color: var(--primary);
+    border: 2px solid var(--primary);
+    border-radius: var(--radius-sm);
+    font-family: 'Cairo', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn-show-answer:hover { background: var(--primary); color: white; }
+
+  .answer-points {
+    margin-top: 14px;
+    background: #f8fafc;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    display: none;
+  }
+  .answer-points.visible { display: block; }
+  .answer-points h4 { font-size: 14px; color: var(--text-muted); margin-bottom: 10px; }
+  .answer-points ul { padding-right: 18px; }
+  .answer-points ul li { font-size: 14px; color: var(--text); margin-bottom: 6px; font-weight: 600; }
+
+  /* Nav Buttons */
+  .quiz-nav {
+    display: flex;
+    gap: 10px;
+    padding: 0 16px;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  .btn-nav {
+    flex: 1;
+    padding: 14px;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--border);
+    background: var(--card);
+    font-family: 'Cairo', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn-nav:disabled { opacity: 0.4; cursor: default; }
+  .btn-nav.primary { background: var(--primary); color: white; border-color: var(--primary); flex: 2; }
+  .btn-nav.danger { background: #dc2626; color: white; border-color: #dc2626; }
+
+  /* ===== RESULTS ===== */
+  #results-screen { min-height: 100vh; padding: 0 0 60px; }
+
+  .results-hero {
+    padding: 40px 20px 36px;
+    text-align: center;
+  }
+  .results-emoji { font-size: 60px; margin-bottom: 12px; }
+  .results-title { font-size: 24px; font-weight: 900; color: var(--text); margin-bottom: 6px; }
+  .results-grade {
+    font-size: 16px;
+    font-weight: 700;
+    padding: 8px 20px;
+    border-radius: 50px;
+    display: inline-block;
+    margin-top: 8px;
+  }
+  .grade-excellent { background: var(--success-light); color: var(--success); }
+  .grade-good { background: var(--primary-light); color: var(--primary); }
+  .grade-acceptable { background: var(--warning-light); color: var(--warning); }
+  .grade-review { background: var(--danger-light); color: var(--danger); }
+
+  .results-stats {
+    display: flex;
+    gap: 12px;
+    padding: 0 16px;
+    margin-bottom: 24px;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .stat-box {
+    flex: 1;
+    background: var(--card);
+    border-radius: var(--radius-sm);
+    padding: 16px 12px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .stat-box .val { font-size: 28px; font-weight: 900; color: var(--primary); }
+  .stat-box .lbl { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
+
+  .results-content { padding: 0 16px; max-width: 600px; margin: 0 auto; }
+
+  .mistakes-section h3 { font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 14px; }
+
+  .mistake-item {
+    background: var(--card);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    border-right: 4px solid var(--danger);
+    box-shadow: var(--shadow);
+  }
+  .mistake-q { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+  .mistake-ans { font-size: 13px; color: var(--success); font-weight: 600; }
+  .mistake-num { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+
+  .no-mistakes {
+    text-align: center;
+    padding: 30px;
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--success);
+  }
+
+  .btn-restart {
+    width: 100%;
+    max-width: 600px;
+    margin: 24px auto 0;
+    display: block;
+    padding: 16px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: 'Cairo', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-restart:hover { background: var(--primary-dark); }
+
+  .btn-reset {
+    width: 100%;
+    max-width: 600px;
+    margin: 10px auto 0;
+    display: block;
+    padding: 14px;
+    background: transparent;
+    color: var(--danger);
+    border: 2px solid var(--danger);
+    border-radius: var(--radius-sm);
+    font-family: 'Cairo', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1e293b;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 50px;
+    font-size: 14px;
+    font-weight: 600;
+    z-index: 9999;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+
+  /* Score indicator at top right */
+  .score-pill {
+    background: var(--success-light);
+    color: var(--success);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 50px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== HOME ===== -->
+<div id="home-screen" class="screen active">
+  <div class="hero">
+    <div class="hero-icon">📘</div>
+    <h1>اختبر نفسك في<br>مقدمة هندسة البرمجيات</h1>
+    <p>70 سؤالًا شاملًا لتقييم فهمك للمادة وتحضيرك للاختبارات</p>
+  </div>
+  <div class="home-content">
+    <div class="stats-row">
+      <div class="stat-chip">🎯 <span>70</span> سؤال</div>
+      <div class="stat-chip">📊 <span>3</span> أقسام</div>
+      <div class="stat-chip">⏱️ بدون وقت</div>
+    </div>
+
+    <div class="section-title">اختر نوع الاختبار</div>
+    <div class="quiz-cards">
+      <div class="quiz-card featured" onclick="startQuiz('all')">
+        <div class="qc-icon">🧠</div>
+        <div class="qc-body">
+          <div class="qc-title">الاختبار الكامل</div>
+          <div class="qc-desc">جميع الأقسام دفعة واحدة</div>
+        </div>
+        <div class="qc-count">70 سؤال</div>
+        <div class="qc-arrow">←</div>
+      </div>
+      <div class="quiz-card" onclick="startQuiz('tf')">
+        <div class="qc-icon">✅</div>
+        <div class="qc-body">
+          <div class="qc-title">صح وخطأ</div>
+          <div class="qc-desc">اختبر معرفتك بالمفاهيم الأساسية</div>
+        </div>
+        <div class="qc-count">30 سؤال</div>
+        <div class="qc-arrow">←</div>
+      </div>
+      <div class="quiz-card" onclick="startQuiz('mcq')">
+        <div class="qc-icon">📝</div>
+        <div class="qc-body">
+          <div class="qc-title">اختيار من متعدد</div>
+          <div class="qc-desc">أسئلة تتطلب التفكير والتحليل</div>
+        </div>
+        <div class="qc-count">30 سؤال</div>
+        <div class="qc-arrow">←</div>
+      </div>
+      <div class="quiz-card" onclick="startQuiz('essay')">
+        <div class="qc-icon">✍️</div>
+        <div class="qc-body">
+          <div class="qc-title">أسئلة مقالية</div>
+          <div class="qc-desc">للتدريب الذاتي وتطوير الفهم العميق</div>
+        </div>
+        <div class="qc-count">10 أسئلة</div>
+        <div class="qc-arrow">←</div>
+      </div>
+    </div>
+
+    <div id="saved-progress-bar" style="display:none; margin-top:16px;">
+      <div class="quiz-card" style="border-color: var(--primary);" onclick="resumeQuiz()">
+        <div class="qc-icon">🔄</div>
+        <div class="qc-body">
+          <div class="qc-title">متابعة الاختبار المحفوظ</div>
+          <div class="qc-desc" id="saved-desc">لديك تقدم محفوظ</div>
+        </div>
+        <div class="qc-arrow">←</div>
+      </div>
+      <button class="btn-reset" style="margin-top:8px;" onclick="resetSaved()">🗑️ إعادة ضبط التقدم المحفوظ</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== QUIZ ===== -->
+<div id="quiz-screen" class="screen">
+  <div class="quiz-header">
+    <div class="quiz-header-top">
+      <button class="btn-back" onclick="goHome()">← رجوع</button>
+      <div class="quiz-mode-label" id="mode-label">اختبار</div>
+      <div class="score-pill" id="score-pill">0/0</div>
+    </div>
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; padding:0 2px;">
+      <div class="quiz-counter" id="q-counter">السؤال 1 من 30</div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="quiz-content">
+    <div class="question-card" id="question-card">
+      <!-- Dynamic -->
+    </div>
+  </div>
+
+  <div class="quiz-nav">
+    <button class="btn-nav" id="btn-prev" onclick="prevQuestion()">⟩ السابق</button>
+    <button class="btn-nav primary" id="btn-next" onclick="nextQuestion()">التالي ⟨</button>
+    <button class="btn-nav danger" id="btn-finish" onclick="finishQuiz()" style="display:none;">إنهاء ✓</button>
+  </div>
+</div>
+
+<!-- ===== RESULTS ===== -->
+<div id="results-screen" class="screen">
+  <div class="results-hero">
+    <div class="results-emoji" id="res-emoji">🏆</div>
+    <div class="results-title" id="res-title">النتيجة</div>
+    <div class="results-grade" id="res-grade">-</div>
+  </div>
+  <div class="results-stats">
+    <div class="stat-box">
+      <div class="val" id="res-score">0</div>
+      <div class="lbl">إجابات صحيحة</div>
+    </div>
+    <div class="stat-box">
+      <div class="val" id="res-total">0</div>
+      <div class="lbl">من أصل</div>
+    </div>
+    <div class="stat-box">
+      <div class="val" id="res-pct">0%</div>
+      <div class="lbl">النسبة المئوية</div>
+    </div>
+  </div>
+  <div class="results-content">
+    <div class="mistakes-section">
+      <h3>❌ الأسئلة التي أخطأت فيها</h3>
+      <div id="mistakes-list"></div>
+    </div>
+    <button class="btn-restart" onclick="restartQuiz()">🔄 إعادة الاختبار</button>
+    <button class="btn-reset" onclick="resetSaved(); goHome()">🗑️ إعادة ضبط كل شيء</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===========================
+// DATA
+// ===========================
+const tfQuestions = [
+  { q: "البرمجيات لا تعني البرامج فقط، بل تشمل البرامج والوثائق والبيانات.", answer: true },
+  { q: "البرنامج هو مجموعة تعليمات للحاسوب لتنفيذ عمل محدد.", answer: true },
+  { q: "التوثيق Documentation لا علاقة له باستخدام البرنامج أو تشغيله.", answer: false },
+  { q: "البيانات Data قد تكون نصوصًا أو صورًا أو فيديوهات.", answer: true },
+  { q: "تنقسم البرمجيات عمومًا إلى برمجيات نظم وبرمجيات تطبيقية.", answer: true },
+  { q: "نظام التشغيل يعتبر من البرمجيات التطبيقية.", answer: false },
+  { q: "برامج معالجة النصوص والجداول الإلكترونية تعتبر من البرمجيات التطبيقية.", answer: true },
+  { q: "البرمجيات العامة Generic Software تُطوَّر لزبون واحد فقط.", answer: false },
+  { q: "البرمجيات الخاصة Custom/Bespoke Software تُطوَّر بناءً على متطلبات زبون محدد.", answer: true },
+  { q: "من أمثلة البرمجيات العامة تطبيقات مثل برامج التواصل الاجتماعي وبرامج أوفيس.", answer: true },
+  { q: "تستخدم البرمجيات فقط في المجالات العلمية ولا تدخل في التجارة أو البنوك.", answer: false },
+  { q: "أنظمة إدارة الملفات والمترجمات Compilers تُعد من برمجيات النظم.", answer: true },
+  { q: "البرمجيات المضمنة Embedded Software توجد داخل أجهزة وأنظمة مثل السيارات والهواتف وأنظمة التحكم.", answer: true },
+  { q: "برمجيات الزمن الحقيقي Real-Time Software تُستخدم في أنظمة تحتاج استجابة خلال وقت محدد مثل مراقبة الطقس والتحكم في الطيران.", answer: true },
+  { q: "انخفاض الاعتماد على البرمجيات في القطاعات المختلفة كان سببًا رئيسيًا في ظهور أزمة البرمجيات.", answer: false },
+  { q: "من مشكلات أزمة البرمجيات ارتفاع التكلفة وصعوبة الصيانة والفشل في تلبية المتطلبات.", answer: true },
+  { q: "من أسباب أزمة البرمجيات ثبات متطلبات المستخدم وعدم تغيرها.", answer: false },
+  { q: "سوء الاتصال بين فريق العمل والزبائن قد يؤدي إلى فشل المشروع البرمجي.", answer: true },
+  { q: "هندسة البرمجيات تهتم بإعداد البرمجيات بطريقة عشوائية وسريعة فقط.", answer: false },
+  { q: "هندسة البرمجيات تهدف إلى إنتاج برمجيات عالية الجودة وبأقل تكلفة ممكنة وفي وقت مناسب.", answer: true },
+  { q: "هندسة البرمجيات تركز فقط على كتابة الكود البرمجي.", answer: false },
+  { q: "علوم الحاسوب تهتم أكثر بالنظريات والخوارزميات وهياكل البيانات، بينما هندسة البرمجيات تهتم بتطوير البرمجيات عمليًا.", answer: true },
+  { q: "هندسة البرمجيات هي فرع من فروع هندسة النظم.", answer: true },
+  { q: "هندسة النظم تهتم بالنظام الكامل بما فيه العتاد والبرمجيات والأشخاص والإجراءات.", answer: true },
+  { q: "من أهداف هندسة البرمجيات تحسين جودة البرمجيات وتحسين التواصل بين المستخدم والمبرمج.", answer: true },
+  { q: "قابلية الصيانة Maintainability تعني صعوبة تعديل البرنامج عند ظهور متطلبات جديدة.", answer: false },
+  { q: "الاعتمادية Dependability تعني أن يكون النظام موثوقًا ولا يسبب أضرارًا عند حدوث خلل.", answer: true },
+  { q: "الكفاءة Efficiency تعني أن يستخدم البرنامج الموارد بشكل جيد دون هدر.", answer: true },
+  { q: "مهندس البرمجيات مسؤول فقط عن كتابة الأكواد التي تجعل البرنامج يعمل.", answer: false },
+  { q: "من أخلاقيات مهندس البرمجيات احترام الخصوصية والملكية الفكرية وعدم إساءة استخدام الحاسوب.", answer: true },
+];
+
+const mcqQuestions = [
+  {
+    q: "أي مما يلي يُعد مكوّنًا من مكونات البرمجيات؟",
+    options: ["البرامج فقط", "البرامج والوثائق والبيانات", "الأجهزة فقط", "الشبكات فقط"],
+    answer: 1
+  },
+  {
+    q: "المقصود بالبرنامج Program هو:",
+    options: ["جهاز يستخدم لإدخال البيانات", "مجموعة تعليمات للحاسوب لتنفيذ عمل محدد", "نوع من أنواع الذاكرة", "ملف صورة فقط"],
+    answer: 1
+  },
+  {
+    q: "التوثيق Documentation في البرمجيات يُقصد به:",
+    options: ["تعليمات ووثائق تساعد في إعداد البرنامج واستخدامه", "حذف بيانات المستخدم", "تصميم شكل الحاسوب", "زيادة سرعة المعالج"],
+    answer: 0
+  },
+  {
+    q: "من أمثلة البيانات Data داخل البرمجيات:",
+    options: ["النصوص فقط", "الصور فقط", "النصوص والصور والفيديوهات", "المعالج والذاكرة"],
+    answer: 2
+  },
+  {
+    q: "أي نوع من البرمجيات يشمل نظام التشغيل؟",
+    options: ["برمجيات تطبيقية", "برمجيات نظم", "برمجيات تجارية فقط", "برمجيات ذكاء اصطناعي فقط"],
+    answer: 1
+  },
+  {
+    q: "أي مما يلي يعتبر من البرمجيات التطبيقية؟",
+    options: ["نظام التشغيل", "برنامج معالجة النصوص", "المترجم Compiler", "نظام إدارة الملفات"],
+    answer: 1
+  },
+  {
+    q: "البرمجيات العامة Generic Software هي البرمجيات التي:",
+    options: ["تُطوَّر لزبون واحد فقط", "تُباع أو تُستخدم من قبل عدد كبير من المستخدمين", "لا تحتاج إلى اختبار", "لا تحتوي على بيانات"],
+    answer: 1
+  },
+  {
+    q: "البرمجيات الخاصة Custom Software هي البرمجيات التي:",
+    options: ["تُطوَّر حسب متطلبات زبون معين", "تُستخدم فقط للألعاب", "لا يمكن تعديلها", "تعمل دون توثيق"],
+    answer: 0
+  },
+  {
+    q: "أي مثال أقرب إلى البرمجيات العامة؟",
+    options: ["نظام خاص لإدارة مصرف محدد", "برنامج Word أو Excel", "نظام داخلي خاص بشركة واحدة", "برنامج مصمم لمتطلبات زبون واحد"],
+    answer: 1
+  },
+  {
+    q: "أي مثال أقرب إلى البرمجيات الخاصة؟",
+    options: ["تطبيق تواصل اجتماعي متاح للجميع", "نظام تشغيل عام", "نظام حجز خاص بشركة معينة", "برنامج مشاهدة فيديوهات عام"],
+    answer: 2
+  },
+  {
+    q: "من مجالات استخدام البرمجيات العلمية والهندسية:",
+    options: ["الطب والإحصاء والفلك", "العطور والملابس فقط", "الطباعة اليدوية فقط", "الزراعة التقليدية فقط"],
+    answer: 0
+  },
+  {
+    q: "من أمثلة البرمجيات التجارية:",
+    options: ["نظم البنوك والمصارف والمتاجر", "أنظمة الطقس فقط", "ألعاب الأطفال فقط", "نظام الملفات فقط"],
+    answer: 0
+  },
+  {
+    q: "أي مما يلي يُعد من برمجيات النظم؟",
+    options: ["التجارة الإلكترونية", "نظام التشغيل", "برنامج محاسبة لمحل تجاري", "لعبة تعليمية"],
+    answer: 1
+  },
+  {
+    q: "البرمجيات المضمنة Embedded Software تُستخدم غالبًا في:",
+    options: ["السيارات وأجهزة التحكم والهواتف", "الكتب الورقية فقط", "السبورة التقليدية فقط", "الأقلام والدفاتر فقط"],
+    answer: 0
+  },
+  {
+    q: "برمجيات الزمن الحقيقي Real-Time Software تعتمد أساسًا على:",
+    options: ["الاستجابة خلال وقت محدد", "الشكل الجمالي فقط", "عدم وجود بيانات", "عدم الحاجة إلى اختبار"],
+    answer: 0
+  },
+  {
+    q: "أي مجال يرتبط ببرمجيات الذكاء الاصطناعي؟",
+    options: ["الأنظمة الخبيرة والتشخيص الطبي", "تشغيل الطابعة فقط", "تخزين الورق", "استبدال الشاشة"],
+    answer: 0
+  },
+  {
+    q: "من مميزات البرمجيات اقتصاديًا أنها:",
+    options: ["أصبحت نشاطًا اقتصاديًا مهمًا بسبب الاعتماد الكبير عليها", "لا تحتاج إلى استثمار", "لا تحتاج إلى عقول بشرية", "لا تؤثر في الدول أو الأفراد"],
+    answer: 0
+  },
+  {
+    q: "أزمة البرمجيات ظهرت بسبب:",
+    options: ["سهولة تطوير كل البرمجيات دائمًا", "الاعتماد الكبير على البرمجيات مع وجود مشاكل في التكلفة والجودة والوقت", "اختفاء البرمجيات من المؤسسات", "عدم وجود حاجة للصيانة"],
+    answer: 1
+  },
+  {
+    q: "أي مما يلي من مشكلات أزمة البرمجيات؟",
+    options: ["انخفاض التكلفة دائمًا", "سهولة الصيانة دائمًا", "ارتفاع التكلفة وصعوبة الصيانة", "ثبات المتطلبات دائمًا"],
+    answer: 2
+  },
+  {
+    q: "أي مما يلي من أسباب أزمة البرمجيات؟",
+    options: ["عدم استقرار متطلبات المستخدم", "وضوح جميع المتطلبات من البداية دائمًا", "عدم تغير الأدوات أبدًا", "التواصل المثالي بين جميع الأطراف دائمًا"],
+    answer: 0
+  },
+  {
+    q: "ظهرت الحاجة إلى هندسة البرمجيات لأن:",
+    options: ["المشاريع البرمجية الكبيرة أصبحت تحتاج إلى تخطيط وتنظيم ومنهجية", "البرمجيات لم تعد مهمة", "كتابة الكود وحدها تكفي دائمًا", "كل البرامج صغيرة وبسيطة"],
+    answer: 0
+  },
+  {
+    q: "هندسة البرمجيات تهتم بـ:",
+    options: ["جميع مراحل إنتاج البرمجيات من التحليل إلى الصيانة", "شراء أجهزة الحاسوب فقط", "الرسم الفني فقط", "كتابة الأكواد دون تحليل"],
+    answer: 0
+  },
+  {
+    q: "الهدف الأساسي لهندسة البرمجيات هو:",
+    options: ["إنتاج برمجيات عشوائية", "إنتاج برمجيات بجودة عالية وتكلفة مناسبة ووقت محدد", "زيادة الأخطاء", "إلغاء التوثيق"],
+    answer: 1
+  },
+  {
+    q: "الفرق الأساسي بين علوم الحاسوب وهندسة البرمجيات أن علوم الحاسوب تركز أكثر على:",
+    options: ["إدارة الزبائن فقط", "النظريات والخوارزميات وهياكل البيانات", "صيانة السيارات", "كتابة التقارير الإدارية فقط"],
+    answer: 1
+  },
+  {
+    q: "هندسة النظم تختلف عن هندسة البرمجيات لأنها:",
+    options: ["تهتم بالنظام الكامل بما فيه العتاد والبرمجيات والأشخاص", "تركز فقط على واجهة المستخدم", "لا علاقة لها بالمشاريع الكبيرة", "تقتصر على كتابة كود البرنامج"],
+    answer: 0
+  },
+  {
+    q: "أي مما يلي يُعد من أهداف هندسة البرمجيات؟",
+    options: ["تقليل جودة البرمجيات", "زيادة تكلفة العيوب", "تحسين الاتصال بين المستخدم والمبرمج", "تأخير تسليم المشروع"],
+    answer: 2
+  },
+  {
+    q: "قابلية الصيانة Maintainability تعني:",
+    options: ["قدرة البرنامج على قبول التعديلات والتغييرات مستقبلًا", "صعوبة فهم البرنامج", "استهلاك موارد كثيرة", "عدم إمكانية إضافة متطلبات جديدة"],
+    answer: 0
+  },
+  {
+    q: "قابلية الاستخدام Usability تعني أن البرنامج:",
+    options: ["صعب على المستخدمين", "سهل الاستخدام للفئة المستهدفة", "لا يحتوي على واجهة", "لا يحتاج إلى مستخدم"],
+    answer: 1
+  },
+  {
+    q: "الفرق بين المبرمج ومهندس البرمجيات أن المبرمج غالبًا:",
+    options: ["يركز على كتابة الكود، بينما مهندس البرمجيات يشارك في التحليل والتصميم والاختبار والإدارة", "مسؤول عن كل مراحل المشروع وحده دائمًا", "لا يستخدم لغات برمجة", "لا يكتب أي كود"],
+    answer: 0
+  },
+  {
+    q: "أي موقف يُعد مخالفًا لأخلاقيات مهندس البرمجيات؟",
+    options: ["احترام سرية بيانات العميل", "إنتاج نظام بجودة مناسبة", "استخدام برامج أو أفكار الآخرين دون احترام حقوق الملكية الفكرية", "مراعاة المصلحة العامة"],
+    answer: 2
+  },
+];
+
+const essayQuestions = [
+  {
+    q: "عرّف البرمجيات، واذكر مكوناتها الأساسية مع شرح مختصر لكل مكوّن.",
+    points: ["البرامج: مجموعة التعليمات التي ينفذها الحاسوب.", "التوثيق: الوثائق التي تساعد في إعداد البرنامج واستخدامه.", "البيانات: المعلومات التي يعالجها البرنامج (نصوص، صور، فيديو).", "العلاقة: هذه المكونات الثلاثة معًا تشكّل البرمجيات بمفهومها الشامل."]
+  },
+  {
+    q: "اشرح الفرق بين البرمجيات العامة Generic Software والبرمجيات الخاصة Custom/Bespoke Software مع مثال لكل نوع.",
+    points: ["الجمهور المستهدف: العامة لجمهور واسع، الخاصة لزبون محدد.", "طريقة التطوير: العامة تُطوَّر ثم تُعرض، الخاصة تُطوَّر حسب الطلب.", "المتطلبات: في الخاصة تحددها الجهة الطالبة، في العامة تحددها الشركة.", "مثال العامة: Microsoft Word أو Excel.", "مثال الخاصة: نظام حجز تذاكر خاص بشركة طيران معينة."]
+  },
+  {
+    q: "اذكر أهم مجالات استخدام البرمجيات، ثم اختر ثلاثة مجالات واشرح دور البرمجيات فيها.",
+    points: ["الطب: التشخيص الإلكتروني وإدارة السجلات الطبية.", "التجارة: أنظمة نقاط البيع والتجارة الإلكترونية.", "البنوك: إدارة الحسابات والمعاملات المالية.", "الإنترنت: تطبيقات التواصل والبحث والخدمات.", "الأنظمة: التحكم في العمليات الصناعية.", "الذكاء الاصطناعي: التعلم الآلي والأنظمة الخبيرة.", "الزمن الحقيقي: مراقبة الطقس والتحكم في الطيران.", "الأنظمة المضمنة: السيارات والهواتف الذكية."]
+  },
+  {
+    q: "ما المقصود بأزمة البرمجيات Software Crisis؟ وما أبرز المشكلات التي نتجت عنها؟",
+    points: ["تعريف: مجموعة التحديات التي واجهت صناعة البرمجيات بسبب تعقد الأنظمة وزيادة الطلب.", "ارتفاع التكلفة: تجاوز الميزانيات المخططة.", "التأخير: عدم الالتزام بالجداول الزمنية.", "عدم تلبية المتطلبات: البرامج لا تلبي احتياجات المستخدم.", "صعوبة الصيانة: صعوبة تعديل البرامج لاحقًا.", "ضعف الجودة: وجود أخطاء وبرامج غير موثوقة."]
+  },
+  {
+    q: "ناقش أسباب أزمة البرمجيات كما وردت في المنهج، وبيّن كيف يمكن أن تؤثر على نجاح المشروع البرمجي.",
+    points: ["تغير متطلبات المستخدم أثناء التطوير يسبب فوضى.", "تغير الأدوات والتقنيات بسرعة يصعّب التكيف.", "ضعف فهم المبرمجين للمجال الوظيفي.", "سوء الاتصال بين الفريق والزبائن يؤدي إلى فهم خاطئ.", "ضعف الإدارة وغياب التخطيط السليم."]
+  },
+  {
+    q: "عرّف هندسة البرمجيات، ووضح لماذا أصبحت ضرورية في تطوير الأنظمة الحديثة.",
+    points: ["التعريف: تطبيق منهجية منظمة لتطوير البرمجيات بجودة عالية وتكلفة مناسبة في وقت محدد.", "المنهجية: توفر إطارًا منهجيًا لجميع مراحل التطوير.", "الجودة: تضمن إنتاج برمجيات موثوقة وفعّالة.", "التكلفة: تساعد في التحكم بالميزانية.", "الوقت: تضمن الالتزام بالجداول.", "التعقيد: ضرورية للتعامل مع الأنظمة الكبيرة والمعقدة."]
+  },
+  {
+    q: "قارن بين هندسة البرمجيات وعلوم الحاسوب من حيث مجال الاهتمام والهدف وطبيعة العمل.",
+    points: ["علوم الحاسوب تركز على النظريات والخوارزميات وهياكل البيانات.", "هندسة البرمجيات تركز على التطبيق العملي وإدارة مراحل التطوير.", "علوم الحاسوب: البحث والنظريات الحسابية.", "هندسة البرمجيات: حل مشكلات الواقع وبناء أنظمة حقيقية.", "كلتاهما مترابطتان وتكملان بعضهما."]
+  },
+  {
+    q: "قارن بين هندسة البرمجيات وهندسة النظم، مع توضيح علاقة هندسة البرمجيات بهندسة النظم.",
+    points: ["هندسة النظم أوسع وتشمل العتاد والبرمجيات والأشخاص والإجراءات.", "هندسة البرمجيات جزء من هندسة النظم تركز على الجانب البرمجي.", "هندسة النظم تهتم بتكامل المكونات المختلفة.", "هندسة البرمجيات تفصّل في تطوير المكون البرمجي.", "العلاقة: هندسة البرمجيات تُغذي هندسة النظم بالمكون البرمجي المكتمل."]
+  },
+  {
+    q: "اشرح خصائص البرمجيات الجيدة: Maintainability وDependability وEfficiency وUsability، وبيّن أهمية كل خاصية.",
+    points: ["Maintainability (قابلية الصيانة): سهولة تعديل البرنامج وإضافة متطلبات جديدة.", "Dependability (الاعتمادية): موثوقية النظام وعدم تسببه في أضرار عند حدوث أعطال.", "Efficiency (الكفاءة): استخدام الموارد (معالج، ذاكرة، شبكة) بشكل اقتصادي.", "Usability (قابلية الاستخدام): سهولة الاستخدام للفئة المستهدفة دون تدريب معقد."]
+  },
+  {
+    q: "ناقش دور مهندس البرمجيات مقارنة بدور المبرمج، ثم اربط ذلك بأخلاقيات المهنة مثل السرية، الملكية الفكرية، المصلحة العامة، والحكم المهني.",
+    points: ["مهندس البرمجيات يحلل ويصمم ويخطط ويختبر ويدير المشروع كاملًا.", "المبرمج يركز غالبًا على تنفيذ الكود وفق المواصفات.", "السرية: حماية بيانات العميل والمستخدم.", "الملكية الفكرية: احترام حقوق البرمجيات والأفكار.", "المصلحة العامة: مراعاة مصلحة المجتمع في القرارات التقنية.", "الحكم المهني: اتخاذ قرارات نزيهة تحترم معايير المهنة."]
+  },
+];
+
+// ===========================
+// STATE
+// ===========================
+let currentMode = 'all';
+let questions = [];
+let currentIndex = 0;
+let answers = {};
+let score = 0;
+let answeredCount = 0;
+
+function getDifficulty(index, total) {
+  const pct = index / total;
+  if (pct < 0.34) return { label: 'سهل', cls: 'diff-easy' };
+  if (pct < 0.67) return { label: 'متوسط', cls: 'diff-medium' };
+  return { label: 'صعب', cls: 'diff-hard' };
+}
+
+function getEssayDifficulty(index) {
+  if (index < 3) return { label: 'سهل', cls: 'diff-easy' };
+  if (index < 7) return { label: 'متوسط', cls: 'diff-medium' };
+  return { label: 'صعب', cls: 'diff-hard' };
+}
+
+function buildQuestions(mode) {
+  const all = [];
+  if (mode === 'tf' || mode === 'all') {
+    tfQuestions.forEach((q, i) => {
+      all.push({ type: 'tf', ...q, origIndex: i, section: 'tf' });
+    });
+  }
+  if (mode === 'mcq' || mode === 'all') {
+    mcqQuestions.forEach((q, i) => {
+      all.push({ type: 'mcq', ...q, origIndex: i, section: 'mcq' });
+    });
+  }
+  if (mode === 'essay' || mode === 'all') {
+    essayQuestions.forEach((q, i) => {
+      all.push({ type: 'essay', ...q, origIndex: i, section: 'essay' });
+    });
+  }
+  return all;
+}
+
+// ===========================
+// LOCALSTORAGE
+// ===========================
+function saveProgress() {
+  const data = {
+    mode: currentMode,
+    currentIndex,
+    answers,
+    score,
+    answeredCount
+  };
+  localStorage.setItem('seQuizProgress', JSON.stringify(data));
+}
+
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem('seQuizProgress');
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch { return null; }
+}
+
+function clearProgress() {
+  localStorage.removeItem('seQuizProgress');
+}
+
+function checkSaved() {
+  const saved = loadProgress();
+  const bar = document.getElementById('saved-progress-bar');
+  if (saved) {
+    const total = buildQuestions(saved.mode).length;
+    document.getElementById('saved-desc').textContent =
+      `اختبار "${modeLabel(saved.mode)}" — السؤال ${saved.currentIndex + 1} من ${total}`;
+    bar.style.display = 'block';
+  } else {
+    bar.style.display = 'none';
+  }
+}
+
+function modeLabel(mode) {
+  return { all: 'الكامل', tf: 'صح وخطأ', mcq: 'اختيار من متعدد', essay: 'مقالي' }[mode] || mode;
+}
+
+function resumeQuiz() {
+  const saved = loadProgress();
+  if (!saved) return;
+  currentMode = saved.mode;
+  questions = buildQuestions(currentMode);
+  currentIndex = saved.currentIndex;
+  answers = saved.answers || {};
+  score = saved.score || 0;
+  answeredCount = saved.answeredCount || 0;
+  showScreen('quiz-screen');
+  renderQuestion();
+  updateHeader();
+}
+
+function resetSaved() {
+  clearProgress();
+  checkSaved();
+  showToast('تم مسح التقدم المحفوظ');
+}
+
+// ===========================
+// NAVIGATION
+// ===========================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function goHome() {
+  showScreen('home-screen');
+  checkSaved();
+}
+
+function startQuiz(mode) {
+  currentMode = mode;
+  questions = buildQuestions(mode);
+  currentIndex = 0;
+  answers = {};
+  score = 0;
+  answeredCount = 0;
+  clearProgress();
+  showScreen('quiz-screen');
+  renderQuestion();
+  updateHeader();
+}
+
+function restartQuiz() {
+  startQuiz(currentMode);
+}
+
+// ===========================
+// RENDER
+// ===========================
+const labels = ['أ', 'ب', 'ج', 'د'];
+
+function getDiff(q) {
+  if (q.type === 'essay') return getEssayDifficulty(q.origIndex);
+  return getDifficulty(q.origIndex, 30);
+}
+
+function renderQuestion() {
+  const q = questions[currentIndex];
+  const diff = getDiff(q);
+  const saved = answers[currentIndex];
+
+  const typeLabel = q.type === 'tf' ? '✅ صح / خطأ' : q.type === 'mcq' ? '📝 اختيار من متعدد' : '✍️ مقالي';
+
+  let html = `
+    <div class="q-meta">
+      <span class="q-num">السؤال ${currentIndex + 1} من ${questions.length}</span>
+      <span class="q-diff ${diff.cls}">${diff.label}</span>
+      <span class="q-type-badge">${typeLabel}</span>
+    </div>
+    <div class="q-text">${q.q}</div>
+  `;
+
+  if (q.type === 'tf') {
+    html += renderTF(q, saved);
+  } else if (q.type === 'mcq') {
+    html += renderMCQ(q, saved);
+  } else {
+    html += renderEssay(q, saved);
+  }
+
+  document.getElementById('question-card').innerHTML = html;
+  updateHeader();
+  updateNav();
+}
+
+function renderTF(q, saved) {
+  const answered = saved !== undefined;
+  const correct = q.answer;
+  let html = `<div class="tf-options">`;
+
+  ['صح ✓', 'خطأ ✗'].forEach((lbl, idx) => {
+    const val = idx === 0; // true = صح
+    let cls = '';
+    if (answered) {
+      if (val === correct && saved === val) cls = 'selected-correct';
+      else if (val !== correct && saved === val) cls = 'selected-wrong';
+      else if (val === correct) cls = 'correct-reveal';
+    }
+    html += `<button class="tf-btn ${cls}" ${answered ? 'disabled' : ''} onclick="answerTF(${val})">${lbl}</button>`;
+  });
+
+  html += `</div>`;
+
+  if (answered) {
+    if (saved === correct) {
+      html += `<div class="feedback-box correct visible">✅ إجابة صحيحة! أحسنت.</div>`;
+    } else {
+      html += `<div class="feedback-box wrong visible">❌ إجابة خاطئة. الإجابة الصحيحة: <strong>${correct ? 'صح' : 'خطأ'}</strong></div>`;
+    }
+  }
+  return html;
+}
+
+function renderMCQ(q, saved) {
+  const answered = saved !== undefined;
+  let html = `<div class="mcq-options">`;
+
+  q.options.forEach((opt, idx) => {
+    let cls = '';
+    if (answered) {
+      if (idx === q.answer && saved === idx) cls = 'selected-correct';
+      else if (idx !== q.answer && saved === idx) cls = 'selected-wrong';
+      else if (idx === q.answer) cls = 'correct-reveal';
+    }
+    html += `<button class="mcq-btn ${cls}" ${answered ? 'disabled' : ''} onclick="answerMCQ(${idx})">
+      <span class="opt-label">${labels[idx]}</span>
+      ${opt}
+    </button>`;
+  });
+
+  html += `</div>`;
+
+  if (answered) {
+    if (saved === q.answer) {
+      html += `<div class="feedback-box correct visible">✅ إجابة صحيحة! أحسنت.</div>`;
+    } else {
+      html += `<div class="feedback-box wrong visible">❌ إجابة خاطئة. الإجابة الصحيحة: <strong>${labels[q.answer]}. ${q.options[q.answer]}</strong></div>`;
+    }
+  }
+  return html;
+}
+
+function renderEssay(q, saved) {
+  const shown = saved && saved.shown;
+  const txt = saved ? saved.text : '';
+  return `
+    <textarea class="essay-textarea" id="essay-text" placeholder="اكتب إجابتك هنا..." oninput="saveEssayText()">${txt}</textarea>
+    <button class="btn-show-answer" onclick="showEssayPoints()">💡 عرض محاور الإجابة</button>
+    <div class="answer-points ${shown ? 'visible' : ''}" id="answer-points">
+      <h4>📌 محاور الإجابة النموذجية:</h4>
+      <ul>
+        ${q.points.map(p => `<li>${p}</li>`).join('')}
+      </ul>
+    </div>
+  `;
+}
+
+// ===========================
+// ANSWER HANDLERS
+// ===========================
+function answerTF(val) {
+  if (answers[currentIndex] !== undefined) return;
+  const q = questions[currentIndex];
+  answers[currentIndex] = val;
+  if (val === q.answer) {
+    score++;
+    answeredCount++;
+  } else {
+    answeredCount++;
+  }
+  saveProgress();
+  renderQuestion();
+}
+
+function answerMCQ(idx) {
+  if (answers[currentIndex] !== undefined) return;
+  const q = questions[currentIndex];
+  answers[currentIndex] = idx;
+  if (idx === q.answer) {
+    score++;
+    answeredCount++;
+  } else {
+    answeredCount++;
+  }
+  saveProgress();
+  renderQuestion();
+}
+
+function showEssayPoints() {
+  const txt = document.getElementById('essay-text')?.value || '';
+  answers[currentIndex] = { text: txt, shown: true };
+  document.getElementById('answer-points').classList.add('visible');
+  saveProgress();
+}
+
+function saveEssayText() {
+  const txt = document.getElementById('essay-text')?.value || '';
+  const shown = answers[currentIndex]?.shown || false;
+  answers[currentIndex] = { text: txt, shown };
+  saveProgress();
+}
+
+// ===========================
+// NAVIGATION BUTTONS
+// ===========================
+function prevQuestion() {
+  if (currentIndex > 0) {
+    currentIndex--;
+    renderQuestion();
+  }
+}
+
+function nextQuestion() {
+  if (currentIndex < questions.length - 1) {
+    currentIndex++;
+    renderQuestion();
+  }
+}
+
+function updateHeader() {
+  const q = questions[currentIndex];
+  document.getElementById('mode-label').textContent = modeLabel(currentMode);
+  document.getElementById('q-counter').textContent = `السؤال ${currentIndex + 1} من ${questions.length}`;
+
+  // score pill - only objective questions
+  const objTotal = questions.filter(q => q.type !== 'essay').length;
+  document.getElementById('score-pill').textContent = `${score}/${objTotal}`;
+
+  const pct = ((currentIndex + 1) / questions.length) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+function updateNav() {
+  document.getElementById('btn-prev').disabled = currentIndex === 0;
+  const isLast = currentIndex === questions.length - 1;
+  document.getElementById('btn-next').style.display = isLast ? 'none' : 'block';
+  document.getElementById('btn-finish').style.display = isLast ? 'block' : 'none';
+}
+
+// ===========================
+// FINISH
+// ===========================
+function finishQuiz() {
+  const objQuestions = questions.filter(q => q.type !== 'essay');
+  const total = objQuestions.length;
+  const pct = total > 0 ? Math.round((score / total) * 100) : 0;
+
+  let emoji, gradeText, gradeCls;
+  if (pct >= 85) { emoji = '🏆'; gradeText = 'ممتاز'; gradeCls = 'grade-excellent'; }
+  else if (pct >= 70) { emoji = '🎯'; gradeText = 'جيد'; gradeCls = 'grade-good'; }
+  else if (pct >= 50) { emoji = '📈'; gradeText = 'مقبول'; gradeCls = 'grade-acceptable'; }
+  else { emoji = '📖'; gradeText = 'تحتاج إلى مراجعة المنهج'; gradeCls = 'grade-review'; }
+
+  document.getElementById('res-emoji').textContent = emoji;
+  document.getElementById('res-title').textContent = gradeText;
+  document.getElementById('res-grade').textContent = gradeText;
+  document.getElementById('res-grade').className = `results-grade ${gradeCls}`;
+  document.getElementById('res-score').textContent = score;
+  document.getElementById('res-total').textContent = total;
+  document.getElementById('res-pct').textContent = pct + '%';
+
+  // Mistakes
+  const mistakesList = document.getElementById('mistakes-list');
+  const mistakes = objQuestions.filter((q, i) => {
+    const globalIdx = questions.indexOf(q);
+    const ans = answers[globalIdx];
+    if (q.type === 'tf') return ans !== undefined && ans !== q.answer;
+    if (q.type === 'mcq') return ans !== undefined && ans !== q.answer;
+    return false;
+  });
+
+  if (mistakes.length === 0) {
+    mistakesList.innerHTML = `<div class="no-mistakes">🎉 لم تخطئ في أي سؤال موضوعي! عمل رائع!</div>`;
+  } else {
+    mistakesList.innerHTML = mistakes.map(q => {
+      const globalIdx = questions.indexOf(q);
+      const correctAns = q.type === 'tf'
+        ? (q.answer ? 'صح' : 'خطأ')
+        : `${labels[q.answer]}. ${q.options[q.answer]}`;
+      return `
+        <div class="mistake-item">
+          <div class="mistake-num">سؤال ${globalIdx + 1} (${q.type === 'tf' ? 'صح/خطأ' : 'اختيار من متعدد'})</div>
+          <div class="mistake-q">${q.q}</div>
+          <div class="mistake-ans">✅ الإجابة الصحيحة: ${correctAns}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  clearProgress();
+  showScreen('results-screen');
+}
+
+// ===========================
+// TOAST
+// ===========================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ===========================
+// INIT
+// ===========================
+checkSaved();
+</script>
+</body>
+</html>
